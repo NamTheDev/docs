@@ -106,12 +106,12 @@
     updateOutline();
   }
   async function markdown(file) {
-    if (!cache.has(file)) {
-      const response = await fetch(new URL(file,root),{cache:"no-cache"});
-      if (!response.ok || (response.headers.get("content-type")||"").includes("text/html")) throw Error("Markdown unavailable");
-      cache.set(file, await response.text());
-    }
-    return cache.get(file);
+    if (cache.has(file)) return cache.get(file);
+    const response = await fetch(new URL(file,root),{cache:"no-cache"});
+    if (!response.ok || (response.headers.get("content-type")||"").includes("text/html")) throw Error("Markdown unavailable");
+    const source = await response.text();
+    cache.set(file, source);
+    return source;
   }
   async function load(slug, hash = "") {
     const page = resolvePage(slug) || pages[0];
