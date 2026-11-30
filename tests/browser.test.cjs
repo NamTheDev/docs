@@ -141,7 +141,8 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     await page.locator('#article h2#usage').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('page'),'keep-readme');
     assert.equal(new URL(page.url()).hash,'#usage');
-    assert.equal(await page.locator('#page-nav [aria-current="page"]').innerText(),'keep');
+    assert.equal(await page.locator('#page-nav [aria-current="page"]').innerText(),'keep (archived)');
+    assert.match(await page.locator('#article').innerText(), /no longer actively maintained/);
     assert.equal(await page.locator('#theme-toggle').count(),0);
     await page.evaluate(()=>localStorage.setItem('namthedev-docs-theme','light'));
     await page.reload();
@@ -159,9 +160,10 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     await page.locator('#menu-toggle').click();
     await page.locator('#sidebar').waitFor({state:'visible'});
     assert.equal(await page.locator('#page-filter').count(),0);
-    await page.locator('#page-nav').getByRole('link',{name:'clipboard',exact:true}).click();
+    await page.locator('#page-nav').getByRole('link',{name:'clipboard (archived)',exact:true}).click();
     await page.locator('#article h1').filter({hasText:'clipboard'}).waitFor();
     assert.equal(await page.locator('#article h3#http-api').count(),1);
+    assert.match(await page.locator('#article').innerText(), /no longer actively maintained/);
     assert.equal(await page.locator('#sidebar').isVisible(),false);
     assert.equal(await fullscreen(),true);
     await page.locator('#menu-toggle').click();

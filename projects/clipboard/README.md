@@ -1,5 +1,7 @@
 # clipboard
 
+> **Archived.** This project is no longer actively maintained. This guide is preserved as historical reference and may not describe the final release. Hosted services may become unavailable.
+
 A temporary shared text vault. The static frontend is hosted on GitHub Pages; cross-device sharing requires a separate Node.js/SQLite API. A room code permits reading and copying, while the owner's token permits modifications.
 
 [Website](https://namthedev.github.io/clipboard/) · [Repository](https://github.com/NamTheDev/clipboard)

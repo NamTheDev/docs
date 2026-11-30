@@ -1,5 +1,7 @@
 # keep
 
+> **Archived.** This project is no longer actively maintained. This guide is preserved as historical reference and may not describe the final release. Hosted services may become unavailable.
+
 A local-first browser notes application with text notes, checklists, labels, reminders, archive, recycle bin and JSON backups. No account, hosted database or synchronization service is required.
 
 [Website](https://namthedev.github.io/keep/) · [Repository](https://github.com/NamTheDev/keep)

@@ -33,7 +33,7 @@
   },
   {
     "slug": "keep-readme",
-    "title": "keep",
+    "title": "keep (archived)",
     "file": "projects/keep/README.md",
     "aliases": {
       "keep-usage": "usage",
@@ -42,7 +42,7 @@
   },
   {
     "slug": "clipboard-readme",
-    "title": "clipboard",
+    "title": "clipboard (archived)",
     "file": "projects/clipboard/README.md",
     "aliases": {
       "clipboard-usage": "usage",
