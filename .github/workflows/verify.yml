@@ -18,7 +18,7 @@ jobs:
       - run: node --check assets/site.js && node --check assets/marquee.js
       - name: Check local design assets
         run: |
-          for asset in config.css shell.css marquee.js; do
+          for asset in bootstrap.min.css shell.css docs.css marquee.js; do
             test -s "assets/$asset"
           done
       - run: npm install --no-save --ignore-scripts playwright@1.56.1 marked@15.0.12 dompurify@3.2.6

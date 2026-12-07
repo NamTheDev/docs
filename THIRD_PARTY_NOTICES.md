@@ -4,7 +4,7 @@
 
 Source: https://github.com/catppuccin/palette
 
-The shared design configuration uses the Catppuccin Mocha and Latte palette values. The upstream MIT license is reproduced below without modification.
+The historical design configuration used the Catppuccin Mocha and Latte palette values. The current site uses stock Bootstrap colors. The upstream MIT license is reproduced below without modification.
 
 MIT License
 

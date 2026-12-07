@@ -10,4 +10,4 @@ The project maintainer is responsible for reviewing the guides against the curre
 
 ## Limitations and attribution
 
-AI-assisted documentation and software may contain errors or become outdated as projects change. No independent security audit is claimed. Bootstrap, Catppuccin, Marked and DOMPurify retain their upstream licenses; their use does not imply endorsement.
+AI-assisted documentation and software may contain errors or become outdated as projects change. No independent security audit is claimed. Bootstrap, Marked and DOMPurify retain their upstream licenses; their use does not imply endorsement.

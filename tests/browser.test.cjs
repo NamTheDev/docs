@@ -5,7 +5,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
 
-test('documentation navigation, cross-links, responsive layout and fixed dark theme', async () => {
+test('documentation navigation, cross-links, responsive layout and stock Bootstrap theme', async () => {
   const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.md':'text/plain','.svg':'image/svg+xml'};
   const server = http.createServer(async(req,res)=>{
     try {
@@ -22,7 +22,6 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     browser=await chromium.launch();
     const page=await browser.newPage({viewport:{width:1440,height:900}});
     await page.route('https://cdn.jsdelivr.net/**',route=>route.fulfill({path:route.request().url().includes('/marked@')?'node_modules/marked/lib/marked.umd.js':'node_modules/dompurify/dist/purify.min.js',contentType:'application/javascript'}));
-    await page.route('https://fonts.googleapis.com/**',route=>route.abort());
     const url='http://127.0.0.1:'+server.address().port;
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.goto(url);
@@ -134,7 +133,9 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     assert.equal(await page.locator('main').evaluate(e=>e.clientWidth>1200),true);
     await page.setViewportSize({width:1440,height:900});
     assert.equal(await page.locator('meta[name="color-scheme"]').count(),1);
-    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'dark');
+    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'light');
+    assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+    assert.equal(await page.locator('link[href*=config]').count(),0);
     await page.locator('#article').getByRole('link',{name:'keep',exact:true}).click();
     await page.locator('#article h1').filter({hasText:'keep'}).waitFor();
     assert.equal(new URL(page.url()).searchParams.get('page'),'keep-readme');
@@ -151,8 +152,8 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     await page.evaluate(()=>localStorage.setItem('namthedev-docs-theme','light'));
     await page.reload();
     await page.locator('#article h1').waitFor();
-    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'dark');
-    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'dark');
+    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'light');
+    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'light');
     assert.equal(await page.locator('#outline').isVisible(),true);
     assert.ok(await page.locator('#outline-links a').count()>0);
     await page.setViewportSize({width:390,height:844});
