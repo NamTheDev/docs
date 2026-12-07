@@ -1,6 +1,6 @@
 # MeditorD
 
-A self-hosted Markdown editor and folder-based media archive. The Bun/TypeScript server persists documents, folders and media in SQLite. The interface retains its own design system .
+A self-hosted Markdown editor and folder-based media archive. The Bun/TypeScript server persists documents, folders and media in SQLite. This guide covers self-hosting from source, not a public hosted instance.
 
 [Repository](https://github.com/NamTheDev/MeditorD) · [Design resources](https://github.com/NamTheDev/MeditorD/blob/main/RESOURCES.md)
 

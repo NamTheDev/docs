@@ -31,7 +31,7 @@ Example manifest entry:
 ```json
 {
   "slug": "keep-readme",
-  "title": "keep (archived)",
+  "title": "keep",
   "file": "projects/keep/README.md",
   "aliases": {
     "keep-usage": "usage",
@@ -40,7 +40,7 @@ Example manifest entry:
 }
 ```
 
-Keep old slugs as aliases when consolidating documents. A legacy query such as `?page=keep-usage` opens the Usage section of the archived keep guide. Use relative links between registered Markdown files; external source links should point to the relevant repository or source file on the main branch.
+Keep old slugs as aliases when consolidating documents. A legacy query such as `?page=keep-usage` opens the Usage section of the keep guide. Use relative links between registered Markdown files; external source links should point to the relevant repository or source file on the main branch.
 
 Verify commands, configuration names and examples against source files. State limitations rather than inventing behavior. Keep explanatory prose concise and preserve project-specific terminology.
 

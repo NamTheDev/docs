@@ -39,7 +39,9 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     assert.equal(await page.locator('.marquee-toggle').count(),0);
     const ticker = page.locator('.header-links');
     const original = ticker.locator('.marquee-group:not([aria-hidden])');
-    assert.equal(await original.locator('a').count(),10);
+    assert.equal(await original.locator("a").count(),9);
+    assert.equal(await original.locator("a[href$=NamBot]").count(),1);
+    assert.equal(await page.locator("a[href*=clipboard]").count(),0);
     // Check spacing, clipping and sustained movement at the reported wide viewport,
     // plus a viewport larger than one complete set of links.
     for (const width of [1440, 1920, 2560, 900, 390]) {
@@ -111,7 +113,9 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     await ticker.hover();
     await page.mouse.wheel(-Math.round(cycle*2+70),0);
     await page.waitForFunction(({x,w})=>Math.abs(document.querySelector('.header-links').scrollLeft-x)>10,{x:still,w:cycle});
-    assert.equal(await original.locator('a').count(),10);
+    assert.equal(await original.locator("a").count(),9);
+    assert.equal(await original.locator("a[href$=NamBot]").count(),1);
+    assert.equal(await page.locator("a[href*=clipboard]").count(),0);
     assert.equal(await ticker.locator('.marquee-group[aria-hidden="true"] a:not([tabindex="-1"])').count(),0);
     await page.mouse.move(0,899);
     await page.emulateMedia({reducedMotion:'no-preference'});
@@ -141,8 +145,8 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     await page.locator('#article h2#usage').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('page'),'keep-readme');
     assert.equal(new URL(page.url()).hash,'#usage');
-    assert.equal(await page.locator('#page-nav [aria-current="page"]').innerText(),'keep (archived)');
-    assert.match(await page.locator('#article').innerText(), /no longer actively maintained/);
+    assert.equal(await page.locator('#page-nav [aria-current="page"]').innerText(),'keep');
+    assert.match(await page.locator('#article').innerText(), /Create a workspace/);
     assert.equal(await page.locator('#theme-toggle').count(),0);
     await page.evaluate(()=>localStorage.setItem('namthedev-docs-theme','light'));
     await page.reload();
@@ -160,10 +164,10 @@ test('documentation navigation, cross-links, responsive layout and fixed dark th
     await page.locator('#menu-toggle').click();
     await page.locator('#sidebar').waitFor({state:'visible'});
     assert.equal(await page.locator('#page-filter').count(),0);
-    await page.locator('#page-nav').getByRole('link',{name:'clipboard (archived)',exact:true}).click();
-    await page.locator('#article h1').filter({hasText:'clipboard'}).waitFor();
-    assert.equal(await page.locator('#article h3#http-api').count(),1);
-    assert.match(await page.locator('#article').innerText(), /no longer actively maintained/);
+    await page.locator('#page-nav').getByRole('link',{name:'NamBot',exact:true}).click();
+    await page.locator('#article h1').filter({hasText:'NamBot'}).waitFor();
+    assert.equal(await page.locator('#article h2#permissions').count(),1);
+    assert.match(await page.locator('#article').innerText(), /only the requesting user/);
     assert.equal(await page.locator('#sidebar').isVisible(),false);
     assert.equal(await fullscreen(),true);
     await page.locator('#menu-toggle').click();

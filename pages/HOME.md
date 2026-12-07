@@ -1,23 +1,16 @@
 # Documentation
 
-Guides for active NamTheDev repositories: overview, installation, usage, architecture and verification. Retired projects are retained separately for reference.
+Guides for NamTheDev software, with source links and local development checks.
 
-| Project | Purpose |
-| --- | --- |
-| [Profile](../projects/profile/README.md) | Markdown-driven personal archive |
-| [MeditorD](../projects/meditord/README.md) | Markdown editor and media archive |
-| [MCP-Server](../projects/mcp-server/README.md) | HTTP tools for AI assistants |
-| [docs](../projects/docs/README.md) | Central documentation website |
+| Project | Purpose | Where to start |
+| --- | --- | --- |
+| [keep](../projects/keep/README.md) | Local-first notes, checklists and optional workspace sync | [Open keep](https://namthedev.github.io/keep/) |
+| [Profile](../projects/profile/README.md) | Personal archive of creative work and software | [Open Profile](https://namthedev.github.io/profile/) |
+| [NamBot](../projects/nambot/README.md) | Private Discord bot for homeserver management and music | Source and local setup |
+| [MeditorD](../projects/meditord/README.md) | Self-hosted Markdown editor and media archive | Source and local setup |
+| [MCP-Server](../projects/mcp-server/README.md) | HTTP tools for AI assistants | Source and local setup |
+| [docs](../projects/docs/README.md) | This documentation website | Editing and publishing |
 
-## Archived projects
-
-The following projects are no longer actively maintained. Their historical guides are retained for reference; hosted services may become unavailable.
-
-| Project | Purpose |
-| --- | --- |
-| [keep](../projects/keep/README.md) | Local-first notes and checklists (archived) |
-| [clipboard](../projects/clipboard/README.md) | Temporary shared text vaults (archived) |
-
-Each guide links to the relevant source files on the main branch. The original repositories remain authoritative.
+Only projects with public sites are labeled with an Open link. The linked source repositories are authoritative.
 
 [GitHub repositories](https://github.com/NamTheDev) · [Portfolio](https://namthedev.github.io/profile/)

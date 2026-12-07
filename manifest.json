@@ -33,7 +33,7 @@
   },
   {
     "slug": "keep-readme",
-    "title": "keep (archived)",
+    "title": "keep",
     "file": "projects/keep/README.md",
     "aliases": {
       "keep-usage": "usage",
@@ -41,13 +41,9 @@
     }
   },
   {
-    "slug": "clipboard-readme",
-    "title": "clipboard (archived)",
-    "file": "projects/clipboard/README.md",
-    "aliases": {
-      "clipboard-usage": "usage",
-      "clipboard-development": "architecture-and-development"
-    }
+    "slug": "nambot-readme",
+    "title": "NamBot",
+    "file": "projects/nambot/README.md"
   },
   {
     "slug": "docs-readme",
