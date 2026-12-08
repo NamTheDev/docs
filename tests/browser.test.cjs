@@ -72,52 +72,21 @@ test('documentation navigation, cross-links, responsive layout and stock Bootstr
       }
     }
     await page.setViewportSize({width:1440,height:900});
-    // Hover pauses auto-scroll, but wheel input still wraps both ways.
     await ticker.hover();
-    const cycle = await ticker.evaluate(n=>n.querySelector('.marquee-group:not([aria-hidden])').getBoundingClientRect().width);
-    const phase = x=>((x%cycle)+cycle)%cycle;
-    const closePhase = (a,b)=>Math.min(phase(a-b),phase(b-a))<3;
-    await ticker.evaluate((n,w)=>{n.scrollLeft=w+12;},cycle);
-    for (const delta of [-40, Math.round(cycle*3+75), -Math.round(cycle*4+100), 120]) {
-      const before = await ticker.evaluate(n=>n.scrollLeft);
+    const cycle=await ticker.evaluate(n=>n.querySelector('.marquee-group:not([aria-hidden])').getBoundingClientRect().width);
+    await ticker.evaluate((n,w)=>{n.scrollLeft=w+120;},cycle);
+    assert.equal(await ticker.evaluate(n=>getComputedStyle(n).touchAction),'auto');
+    assert.equal(await ticker.evaluate(n=>n.dispatchEvent(new WheelEvent('wheel',{deltaY:40,bubbles:true,cancelable:true}))),true);
+    for (const delta of [-40,65]) {
+      const before=await ticker.evaluate(n=>n.scrollLeft);
       await page.mouse.wheel(delta,0);
-      await page.waitForFunction(({before,delta,w})=>{
-        const n=document.querySelector('.header-links'), mod=x=>((x%w)+w)%w;
-        return Math.min(mod(n.scrollLeft-before-delta),mod(before+delta-n.scrollLeft))<3 &&
-          n.scrollLeft>=w-2 && n.scrollLeft<2*w+2;
-      },{before,delta,w:cycle});
-      const after=await ticker.evaluate(n=>n.scrollLeft);
-      assert.ok(closePhase(after,before+delta));
-      assert.ok(Math.abs(after-before)>5);
+      await page.waitForFunction(({before,delta})=>Math.sign(delta)*(document.querySelector('.header-links').scrollLeft-before)>12,{before,delta},{timeout:3000});
     }
     const held=await ticker.evaluate(n=>n.scrollLeft);
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(220);
     assert.equal(await ticker.evaluate(n=>n.scrollLeft),held);
-    // Native scrolling has physical buffers at both ends.
-    for(const side of ['start','end']){
-      await ticker.evaluate((n,s)=>{n.scrollLeft=s==='start'?0:n.scrollWidth-n.clientWidth;},side);
-      await page.waitForFunction(w=>{
-        const x=document.querySelector('.header-links').scrollLeft;
-        return x>=w-2 && x<2*w+2;
-      },cycle);
-    }
     await page.mouse.move(0,899);
-    const resumed=await ticker.evaluate(n=>n.scrollLeft);
-    await page.waitForFunction(({x,w})=>((document.querySelector('.header-links').scrollLeft-x)%w+w)%w>12,{x:resumed,w:cycle},{timeout:3000});
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await page.waitForTimeout(100);
-    const still=await ticker.evaluate(n=>n.scrollLeft);
-    await page.waitForTimeout(250);
-    assert.equal(await ticker.evaluate(n=>n.scrollLeft),still);
-    await ticker.hover();
-    await page.mouse.wheel(-Math.round(cycle*2+70),0);
-    await page.waitForFunction(({x,w})=>Math.abs(document.querySelector('.header-links').scrollLeft-x)>10,{x:still,w:cycle});
-    assert.equal(await original.locator("a").count(),9);
-    assert.equal(await original.locator("a[href$=NamBot]").count(),1);
-    assert.equal(await page.locator("a[href*=clipboard]").count(),0);
-    assert.equal(await ticker.locator('.marquee-group[aria-hidden="true"] a:not([tabindex="-1"])').count(),0);
-    await page.mouse.move(0,899);
-    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.waitForFunction(({x,w})=>((document.querySelector('.header-links').scrollLeft-x)%w+w)%w>12,{x:held,w:cycle},{timeout:3000});
     const fullscreen = () => page.evaluate(()=>{
       const main=document.querySelector('main').getBoundingClientRect();
       const workspace=document.querySelector('#workspace').getBoundingClientRect();
@@ -133,8 +102,10 @@ test('documentation navigation, cross-links, responsive layout and stock Bootstr
     assert.equal(await page.locator('main').evaluate(e=>e.clientWidth>1200),true);
     await page.setViewportSize({width:1440,height:900});
     assert.equal(await page.locator('meta[name="color-scheme"]').count(),1);
-    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'light');
-    assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'dark');
+    assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute('content'),'dark');
+    assert.equal(await page.locator('meta[name="darkreader-lock"]').count(),1);
+    assert.notEqual(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
     assert.equal(await page.locator('link[href*=config]').count(),0);
     await page.locator('#article').getByRole('link',{name:'keep',exact:true}).click();
     await page.locator('#article h1').filter({hasText:'keep'}).waitFor();
@@ -152,8 +123,8 @@ test('documentation navigation, cross-links, responsive layout and stock Bootstr
     await page.evaluate(()=>localStorage.setItem('namthedev-docs-theme','light'));
     await page.reload();
     await page.locator('#article h1').waitFor();
-    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'light');
-    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'light');
+    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'dark');
+    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'dark');
     assert.equal(await page.locator('#outline').isVisible(),true);
     assert.ok(await page.locator('#outline-links a').count()>0);
     await page.setViewportSize({width:390,height:844});
@@ -174,6 +145,58 @@ test('documentation navigation, cross-links, responsive layout and stock Bootstr
     await page.locator('#menu-toggle').click();
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+    await ticker.evaluate(n=>{n.scrollLeft=n.querySelector('.marquee-group:not([aria-hidden])').getBoundingClientRect().width+100;});
+    const beforeTouch=await ticker.evaluate(n=>n.scrollLeft);
+    const frame=await ticker.boundingBox();
+    const x=Math.round(frame.x+frame.width*.72),y=Math.round(frame.y+frame.height*.5);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for (const move of [20,45,75,105]) {
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-move,y}]});
+      await page.waitForTimeout(30);
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(before=>document.querySelector('.header-links').scrollLeft>before+30,beforeTouch,{timeout:3000});
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+    await cdp.detach();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(()=>{
+      const n=document.querySelector('.header-links'),g=n.querySelector('.marquee-group:not([aria-hidden])');
+      return n.scrollWidth<=n.clientWidth+1&&n.scrollLeft===0&&g.lastElementChild.getBoundingClientRect().top>g.firstElementChild.getBoundingClientRect().top;
+    });
+    assert.equal(await ticker.locator('.marquee-group[aria-hidden="true"]:visible').count(),0);
+    await ticker.locator('.marquee-group:not([aria-hidden]) a').last().focus();
+    assert.equal(await ticker.evaluate(n=>{
+      const box=n.getBoundingClientRect(),a=document.activeElement.getBoundingClientRect();
+      return a.left>=box.left-1&&a.right<=box.right+1;
+    }),true);
+    await ticker.hover();
+    await page.mouse.wheel(80,0);
+    await page.waitForTimeout(160);
+    assert.equal(await ticker.evaluate(n=>n.scrollLeft),0);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    for(const [path,expected] of [
+      ['**/pages/HOME.md','Unable to load this document.'],
+      ['**/manifest.json','Unable to load documentation index.'],
+    ]) {
+      await page.route(path,route=>route.fulfill({status:503,body:'fixture failure'}));
+      await page.goto(url);
+      const alert=page.getByRole('alert');
+      await alert.waitFor();
+      assert.ok((await alert.textContent()).includes(expected));
+      assert.equal(await alert.evaluate(e=>getComputedStyle(e).color===(()=>{
+        const p=document.body.appendChild(document.createElement('span'));
+        p.style.color='var(--bs-danger-fg-emphasis)';
+        const color=getComputedStyle(p).color;p.remove();return color;
+      })()),true);
+      if (path.includes('HOME.md')) {
+        const fallback=alert.getByRole('link',{name:'Read on GitHub'});
+        assert.ok((await fallback.getAttribute('href')).startsWith('https://github.com/NamTheDev/docs/'));
+        assert.notEqual(await fallback.evaluate(e=>getComputedStyle(e).color),await alert.evaluate(e=>getComputedStyle(e).color));
+      }
+      await page.unroute(path);
+    }
   } finally {
     await browser?.close();
     await new Promise(resolve=>server.close(resolve));

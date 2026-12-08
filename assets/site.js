@@ -105,6 +105,11 @@
     mobileToc.open = false;
     updateOutline();
   }
+  function errorNotice(text) {
+    const message = element("p","error-notice border rounded-3 p-3",text);
+    message.setAttribute("role","alert");
+    return message;
+  }
   async function markdown(file) {
     if (cache.has(file)) return cache.get(file);
     const response = await fetch(new URL(file,root),{cache:"no-cache"});
@@ -138,7 +143,7 @@
       }
     } catch (err) {
       if (token !== version) return;
-      const message = element("p","fg-danger","Unable to load this document. ");
+      const message = errorNotice("Unable to load this document. ");
       const a = element("a",null,"Read on GitHub"); a.href = "https://github.com/NamTheDev/docs/blob/main/" + page.file;
       message.append(a); article.replaceChildren(message); console.error(err);
     }
@@ -161,7 +166,7 @@
   fetch(new URL("manifest.json",root),{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Manifest unavailable");return r.json()}).then(data=>{
     pages = data; route();
   }).catch(error=>{
-    article.replaceChildren(element("p","fg-danger","Unable to load documentation index."));
+    article.replaceChildren(errorNotice("Unable to load documentation index."));
     console.error(error);
   });
 })();
